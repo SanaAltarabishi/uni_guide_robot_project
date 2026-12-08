@@ -24,9 +24,6 @@ cd ~/guide_robot_project
 docker compose exec guide_robot /bin/bash
 ```
 
-- `sana@DESKTOP` يعني أنا على WSL (ما فيه ROS).
-- `ubuntu@...:/ws$` يعني أنا جوا الـ container.
-
 ### إعادة التشغيل والإطفاء (من WSL)
 ```bash
 docker compose restart   # إعادة تشغيل نظيفة
