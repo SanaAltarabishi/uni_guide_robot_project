@@ -1,0 +1,12 @@
+cd ~/guide_robot_project
+cat > .gitignore << 'EOF'
+build/
+install/
+log/
+__pycache__/
+*.pyc
+*.bak
+*.zip
+README_old.md
+README_original.md
+EOF

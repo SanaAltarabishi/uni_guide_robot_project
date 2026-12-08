@@ -1,0 +1,49 @@
+# ---------------------------------------------------------------
+# Nav2 docking server  (opennav_docking / nav2_docking)
+# The battery sits at the BACK of the base and the pads are behind,
+# so the robot approaches in reverse: dock_direction = backward.
+# ---------------------------------------------------------------
+docking_server:
+  ros__parameters:
+    controller_frequency: 50.0
+    initial_perception_timeout: 5.0
+    wait_charge_timeout: 10.0
+    dock_approach_timeout: 40.0
+    rotate_to_heading_angular_vel: 0.6
+    base_frame: base_footprint
+    fixed_frame: odom
+    dock_prestaging_tolerance: 0.5
+
+    dock_plugins: ['guide_robot::SimpleChargingDock']
+    dock_database: /absolute/path/to/guide_robot/config/dock_database.yaml
+
+    controller:
+      k_phi: 3.0
+      k_delta: 2.0
+      v_linear_min: 0.04      # very slow final approach
+      v_linear_max: 0.12
+      v_angular_max: 0.4
+      slowdown_radius: 0.30
+      use_collision_detection: true
+
+    guide_robot::SimpleChargingDock:
+      dock_direction: 'backward'
+      staging_x_offset: 0.75     # park 75 cm in front of the dock pose
+      docking_threshold: 0.02    # contact tolerance
+      use_battery_status: true   # 'charging' comes from sensor_msgs/BatteryState
+      charging_threshold: 0.5    # A, current above this = charging
+      use_stall_detection: true  # stop when the wheels stall against the dock
+      stall_joint_names: ['left_wheel_joint', 'right_wheel_joint']
+      stall_velocity_threshold: 0.2
+      stall_effort_threshold: 1.0
+      # optional camera/AprilTag refinement of the dock pose:
+      use_external_detection_pose: false
+      detector_service_name: /dock_detector/detect_dock
+
+# ---------- the docks themselves (pose in the map frame) ----------
+docks: ['home_dock']
+home_dock:
+  type: 'guide_robot::SimpleChargingDock'
+  frame: map
+  pose: [0.0, 0.0, 0.0]     # <- measure once, in the map frame
+  id: 'home_dock_main_lobby'

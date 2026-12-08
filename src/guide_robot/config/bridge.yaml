@@ -1,0 +1,56 @@
+# ros_gz_bridge : Gazebo <-> ROS 2.  Launch with:
+#   ros2 run ros_gz_bridge parameter_bridge --ros-args -p config_file:=<this file>
+- ros_topic_name: "/clock"
+  gz_topic_name: "/clock"
+  ros_type_name: "rosgraph_msgs/msg/Clock"
+  gz_type_name: "gz.msgs.Clock"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/scan"
+  gz_topic_name: "/scan"
+  ros_type_name: "sensor_msgs/msg/LaserScan"
+  gz_type_name: "gz.msgs.LaserScan"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/imu/data"
+  gz_topic_name: "/imu/data"
+  ros_type_name: "sensor_msgs/msg/Imu"
+  gz_type_name: "gz.msgs.IMU"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/odom"
+  gz_topic_name: "/odom"
+  ros_type_name: "nav_msgs/msg/Odometry"
+  gz_type_name: "gz.msgs.Odometry"
+  direction: GZ_TO_ROS
+
+- ros_topic_name: "/cmd_vel"
+  gz_topic_name: "/cmd_vel"
+  ros_type_name: "geometry_msgs/msg/Twist"
+  gz_type_name: "gz.msgs.Twist"
+  direction: ROS_TO_GZ
+
+- ros_topic_name: "/joint_states"
+  gz_topic_name: "/joint_states"
+  ros_type_name: "sensor_msgs/msg/JointState"
+  gz_type_name: "gz.msgs.Model"
+  direction: GZ_TO_ROS
+
+# cameras (rgb + depth + info)
+- {ros_topic_name: "/cam_rear/image", ros_type_name: "sensor_msgs/msg/Image", gz_topic_name: "/cam_rear/image", gz_type_name: "gz.msgs.Image", direction: GZ_TO_ROS}
+- {ros_topic_name: "/cam_rear/depth_image", ros_type_name: "sensor_msgs/msg/Image", gz_topic_name: "/cam_rear/depth_image", gz_type_name: "gz.msgs.Image", direction: GZ_TO_ROS}
+- {ros_topic_name: "/cam_rear/camera_info", ros_type_name: "sensor_msgs/msg/CameraInfo", gz_topic_name: "/cam_rear/camera_info", gz_type_name: "gz.msgs.CameraInfo", direction: GZ_TO_ROS}
+- {ros_topic_name: "/cam_front/image", ros_type_name: "sensor_msgs/msg/Image", gz_topic_name: "/cam_front/image", gz_type_name: "gz.msgs.Image", direction: GZ_TO_ROS}
+- {ros_topic_name: "/cam_front/depth_image", ros_type_name: "sensor_msgs/msg/Image", gz_topic_name: "/cam_front/depth_image", gz_type_name: "gz.msgs.Image", direction: GZ_TO_ROS}
+- {ros_topic_name: "/cam_front/camera_info", ros_type_name: "sensor_msgs/msg/CameraInfo", gz_topic_name: "/cam_front/camera_info", gz_type_name: "gz.msgs.CameraInfo", direction: GZ_TO_ROS}
+
+# sonar + cliff : single-ray lidars in sim -> LaserScan; the safety node also
+# accepts sensor_msgs/Range so the same code runs on the real robot.
+- {ros_topic_name: "/range/front_left",  ros_type_name: "sensor_msgs/msg/LaserScan", gz_topic_name: "/range/front_left",  gz_type_name: "gz.msgs.LaserScan", direction: GZ_TO_ROS}
+- {ros_topic_name: "/range/front_center",ros_type_name: "sensor_msgs/msg/LaserScan", gz_topic_name: "/range/front_center",gz_type_name: "gz.msgs.LaserScan", direction: GZ_TO_ROS}
+- {ros_topic_name: "/range/front_right", ros_type_name: "sensor_msgs/msg/LaserScan", gz_topic_name: "/range/front_right", gz_type_name: "gz.msgs.LaserScan", direction: GZ_TO_ROS}
+- {ros_topic_name: "/range/rear",        ros_type_name: "sensor_msgs/msg/LaserScan", gz_topic_name: "/range/rear",        gz_type_name: "gz.msgs.LaserScan", direction: GZ_TO_ROS}
+- {ros_topic_name: "/cliff/front_left",  ros_type_name: "sensor_msgs/msg/LaserScan", gz_topic_name: "/cliff/front_left",  gz_type_name: "gz.msgs.LaserScan", direction: GZ_TO_ROS}
+- {ros_topic_name: "/cliff/front_right", ros_type_name: "sensor_msgs/msg/LaserScan", gz_topic_name: "/cliff/front_right", gz_type_name: "gz.msgs.LaserScan", direction: GZ_TO_ROS}
+- {ros_topic_name: "/cliff/rear_left",   ros_type_name: "sensor_msgs/msg/LaserScan", gz_topic_name: "/cliff/rear_left",   gz_type_name: "gz.msgs.LaserScan", direction: GZ_TO_ROS}
+- {ros_topic_name: "/cliff/rear_right",  ros_type_name: "sensor_msgs/msg/LaserScan", gz_topic_name: "/cliff/rear_right",  gz_type_name: "gz.msgs.LaserScan", direction: GZ_TO_ROS}

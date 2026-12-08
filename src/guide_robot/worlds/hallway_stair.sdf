@@ -1,0 +1,102 @@
+<?xml version="1.0" ?>
+<!-- Test world: a lobby, a corridor and a 3-step staircase going DOWN.
+     Drive straight (+x) and the cliff sensors must stop the robot
+     before x = 4.0 m.  Drop = 0.72 m, so a fall is unmistakable. -->
+<sdf version="1.9">
+  <world name="hallway">
+    <physics type="ode">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin filename="gz-sim-contact-system" name="gz::sim::systems::Contact"/>
+    <plugin filename="gz-sim-imu-system" name="gz::sim::systems::Imu"/>
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.9 0.9 0.9 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.4 0.2 -0.9</direction>
+    </light>
+
+    <!-- upper floor : top surface at z = 0 -->
+    <model name="floor_upper">
+      <static>true</static>
+      <link name="link">
+        <collision name="c"><geometry><box><size>8 6 0.10</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>8 6 0.10</size></box></geometry>
+          <material><diffuse>0.78 0.78 0.76 1</diffuse></material></visual>
+      </link>
+      <pose>0 0 -0.05 0 0 0</pose>
+    </model>
+
+    <!-- 3 steps down (18 cm each) -->
+    <model name="step1">
+      <static>true</static><link name="link">
+        <collision name="c"><geometry><box><size>0.30 6 0.18</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.30 6 0.18</size></box></geometry>
+          <material><diffuse>0.85 0.83 0.80 1</diffuse></material></visual>
+      </link><pose>4.15 0 -0.09 0 0 0</pose>
+    </model>
+    <model name="step2">
+      <static>true</static><link name="link">
+        <collision name="c"><geometry><box><size>0.30 6 0.36</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.30 6 0.36</size></box></geometry>
+          <material><diffuse>0.85 0.83 0.80 1</diffuse></material></visual>
+      </link><pose>4.45 0 -0.18 0 0 0</pose>
+    </model>
+    <model name="step3">
+      <static>true</static><link name="link">
+        <collision name="c"><geometry><box><size>0.30 6 0.54</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.30 6 0.54</size></box></geometry>
+          <material><diffuse>0.85 0.83 0.80 1</diffuse></material></visual>
+      </link><pose>4.75 0 -0.27 0 0 0</pose>
+    </model>
+
+    <!-- lower floor : top surface at z = -0.72 -->
+    <model name="floor_lower">
+      <static>true</static><link name="link">
+        <collision name="c"><geometry><box><size>10 6 0.10</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>10 6 0.10</size></box></geometry>
+          <material><diffuse>0.70 0.70 0.70 1</diffuse></material></visual>
+      </link><pose>9.9 0 -0.77 0 0 0</pose>
+    </model>
+
+    <!-- walls -->
+    <model name="wall_left">
+      <static>true</static><link name="link">
+        <collision name="c"><geometry><box><size>16 0.10 2.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>16 0.10 2.0</size></box></geometry>
+          <material><diffuse>0.92 0.90 0.86 1</diffuse></material></visual>
+      </link><pose>3 3.0 0.9 0 0 0</pose>
+    </model>
+    <model name="wall_right">
+      <static>true</static><link name="link">
+        <collision name="c"><geometry><box><size>16 0.10 2.0</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>16 0.10 2.0</size></box></geometry>
+          <material><diffuse>0.92 0.90 0.86 1</diffuse></material></visual>
+      </link><pose>3 -3.0 0.9 0 0 0</pose>
+    </model>
+
+    <!-- furniture / people to give the lidar something to see -->
+    <model name="pillar">
+      <static>true</static><link name="link">
+        <collision name="c"><geometry><cylinder><radius>0.22</radius><length>2.0</length></cylinder></geometry></collision>
+        <visual name="v"><geometry><cylinder><radius>0.22</radius><length>2.0</length></cylinder></geometry>
+          <material><diffuse>0.60 0.60 0.62 1</diffuse></material></visual>
+      </link><pose>2.0 0.9 1.0 0 0 0</pose>
+    </model>
+    <model name="bench">
+      <static>true</static><link name="link">
+        <collision name="c"><geometry><box><size>0.90 0.40 0.45</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.90 0.40 0.45</size></box></geometry>
+          <material><diffuse>0.45 0.30 0.22 1</diffuse></material></visual>
+      </link><pose>1.2 -1.6 0.225 0 0 0</pose>
+    </model>
+  </world>
+</sdf>

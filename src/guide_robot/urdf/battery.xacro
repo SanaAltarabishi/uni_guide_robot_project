@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <!--
+    The pack is a FIRST-CLASS LINK, not baked into base_link.
+    Moving it = changing three numbers (batt_x / batt_z / batt_m) and the
+    CoM, inertia and Gazebo physics follow automatically.
+    Rule of thumb: keep it as low as possible and inside the wheelbase.
+  -->
+  <link name="battery_link">
+    <visual>
+      <geometry><box size="0.220 0.170 0.115"/></geometry>
+      <material name="alu"/>
+    </visual>
+    <collision>
+      <geometry><box size="0.220 0.170 0.115"/></geometry>
+    </collision>
+    <xacro:box_inertia m="${batt_m}" x="0.220" y="0.170" z="0.115"/>
+  </link>
+
+  <joint name="battery_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="battery_link"/>
+    <origin xyz="${batt_x} 0 ${batt_z - base_z}" rpy="0 0 0"/>
+  </joint>
+</robot>

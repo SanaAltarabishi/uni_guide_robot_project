@@ -1,0 +1,100 @@
+# ---------------------------------------------------------------------------
+# MERGE these blocks into the stock nav2_params.yaml of your distro
+# (ros2 pkg share nav2_bringup/params/nav2_params.yaml).  Only the parts that
+# differ for a tall guide robot are kept here.
+# ---------------------------------------------------------------------------
+
+local_costmap:
+  local_costmap:
+    ros__parameters:
+      rolling_window: true
+      width: 4.0
+      height: 4.0
+      resolution: 0.05
+      robot_radius: 0.30
+      plugins: ["voxel_layer", "cliff_layer", "inflation_layer"]
+      voxel_layer:
+        plugin: "nav2_costmap_2d::VoxelLayer"
+        enabled: true
+        publish_voxel_map: true
+        observation_sources: depth_scan
+        depth_scan:
+          topic: /cam_front/points      # see note 1: pointcloud from the front RGB-D
+          data_type: "PointCloud2"
+          max_obstacle_height: 0.8      # ignores people's heads, keeps a clean map
+          min_obstacle_height: -0.10
+          mark: true
+          clearing: true
+      # the safety node paints the stair edge here so the planner avoids it
+      cliff_layer:
+        plugin: "nav2_costmap_2d::ObstacleLayer"
+        enabled: true
+        observation_sources: cliff_cloud
+        cliff_cloud:
+          topic: /safety/cliff_cloud
+          data_type: "PointCloud2"
+          max_obstacle_height: 0.30
+          mark: true
+          clearing: true
+          raytrace_max_range: 0.5
+          obstacle_max_range: 0.5
+      inflation_layer:
+        plugin: "nav2_costmap_2d::InflationLayer"
+        inflation_radius: 0.55         # keep a comfortable gap for a tall body
+        cost_scaling_factor: 3.0
+
+global_costmap:
+  global_costmap:
+    ros__parameters:
+      robot_radius: 0.30
+      plugins: ["static_layer", "obstacle_layer", "inflation_layer"]
+      obstacle_layer:
+        plugin: "nav2_costmap_2d::ObstacleLayer"
+        observation_sources: scan
+        scan:
+          topic: /scan
+          data_type: "LaserScan"
+          max_obstacle_height: 2.0
+          mark: true
+          clearing: true
+
+controller_server:
+  ros__parameters:
+    controller_frequency: 20.0
+    FollowPath:
+      plugin: "nav2_rotation_shim_controller::RotationShimController"
+      primary_controller: "nav2_regulated_pure_pursuit_controller::RegulatedPurePursuitController"
+      desired_linear_vel: 0.55        # guide-robot speed: safe around people
+      max_linear_vel: 0.80
+      min_linear_vel: 0.10
+      max_angular_vel: 0.9
+      lookahead_dist: 0.7
+      use_regulated_linear_velocity_scaling: true
+      use_cost_regulated_linear_velocity_scaling: true
+
+velocity_smoother:
+  ros__parameters:
+    smoothing_frequency: 20.0
+    max_velocity: [0.8, 0.0, 1.0]
+    min_velocity: [-0.30, 0.0, -1.0]
+    # tip-over limit computed by scripts/com_report.py was 3.8 m/s^2.
+    # Stay at 60 % of it: hard braking must never lift the rear casters.
+    max_accel: [1.5, 0.0, 2.0]
+    max_decel: [-2.0, 0.0, -2.5]
+
+collision_monitor:
+  ros__parameters:
+    base_frame_id: base_footprint
+    odom_frame_id: odom
+    polygons: ["footprint", "front_slow"]
+    footprint:
+      type: polygon
+      points: "[[0.28, 0.24], [0.28, -0.24], [-0.30, -0.24], [-0.30, 0.24]]"
+      action_type: stop
+    front_slow:
+      type: polygon
+      points: "[[0.95, 0.35], [0.95, -0.35], [0.30, -0.30], [0.30, 0.30]]"
+      action_type: slowdown
+    observation_sources: ["scan", "sonar_front"]
+    scan: {type: scan, topic: /scan, min_height: -0.1, max_height: 1.2}
+    sonar_front: {type: range, topic: /range/front_center}

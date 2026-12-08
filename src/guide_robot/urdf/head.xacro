@@ -1,0 +1,45 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <link name="neck_link">
+    <visual>
+      <geometry><cylinder radius="0.045" length="${neck_h}"/></geometry>
+      <material name="alu"/>
+    </visual>
+    <xacro:cyl_inertia m="0.3" r="0.045" l="${neck_h}"/>
+  </link>
+  <joint name="neck_joint" type="fixed">
+    <parent link="torso_link"/>
+    <child link="neck_link"/>
+    <origin xyz="0 0 ${torso_h/2 + neck_h/2}" rpy="0 0 0"/>
+  </joint>
+
+  <link name="head_link">
+    <visual>
+      <geometry><box size="${head_l} ${head_w} ${head_h}"/></geometry>
+      <material name="brick"/>
+    </visual>
+    <collision>
+      <geometry><box size="${head_l} ${head_w} ${head_h}"/></geometry>
+    </collision>
+    <xacro:box_inertia m="${m_head}" x="${head_l}" y="${head_w}" z="${head_h}"/>
+  </link>
+  <joint name="head_joint" type="fixed">
+    <parent link="neck_link"/>
+    <child link="head_link"/>
+    <origin xyz="0 0 ${neck_h/2 + head_h/2}" rpy="0 0 0"/>
+  </joint>
+
+  <!-- face screen -->
+  <link name="face_link">
+    <visual>
+      <geometry><box size="0.010 0.240 0.190"/></geometry>
+      <material name="glass"/>
+    </visual>
+  </link>
+  <joint name="face_joint" type="fixed">
+    <parent link="head_link"/>
+    <child link="face_link"/>
+    <origin xyz="${head_l/2 + 0.002} 0 0.010" rpy="0 0 0"/>
+  </joint>
+</robot>

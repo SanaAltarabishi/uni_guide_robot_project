@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<!-- top level: xacro urdf/guide_robot.urdf.xacro wheel_separation:=0.46 > robot.urdf -->
+<robot name="guide_robot" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:include filename="$(find guide_robot)/urdf/properties.xacro"/>
+  <xacro:include filename="$(find guide_robot)/urdf/base.xacro"/>
+  <xacro:include filename="$(find guide_robot)/urdf/torso.xacro"/>
+  <xacro:include filename="$(find guide_robot)/urdf/head.xacro"/>
+  <xacro:include filename="$(find guide_robot)/urdf/battery.xacro"/>
+  <xacro:include filename="$(find guide_robot)/urdf/sensors.xacro"/>
+  <xacro:include filename="$(find guide_robot)/urdf/gazebo.xacro"/>
+</robot>

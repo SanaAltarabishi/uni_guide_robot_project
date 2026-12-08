@@ -1,0 +1,112 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <!--
+    Frame / topic map (keep this table in sync with config/sensors.yaml):
+      lidar_low_link   /scan            2D 360 deg, SLAM + Nav2 obstacle layer
+      camera_front_*   /cam_front/...   depth for navigation + tablet view
+      camera_rear_*    /cam_rear/...    depth + RGB for PERSON DETECTION (guide use)
+      sonar_*          /range/...       glass doors, low obstacles, dock approach
+      cliff_*          /cliff/...       4 x down-pointing -> stair / drop-off stop
+      imu_link         /imu/data        EKF fusion of wheel odom + IMU
+  -->
+
+  <!-- ============================== 2D LiDAR ============================== -->
+  <xacro:macro name="lidar2d" params="name px pz parent">
+    <link name="${name}_link">
+      <visual>
+        <geometry><cylinder radius="0.035" length="0.060"/></geometry>
+        <material name="dark"/>
+      </visual>
+      <xacro:cyl_inertia m="0.20" r="0.035" l="0.060"/>
+    </link>
+    <joint name="${name}_joint" type="fixed">
+      <parent link="${parent}"/>
+      <child link="${name}_link"/>
+      <origin xyz="${px} 0 ${pz}" rpy="0 0 0"/>
+    </joint>
+  </xacro:macro>
+
+  <xacro:lidar2d name="lidar_low"  px="${lidar_low_x}"  pz="${lidar_low_z - base_z}"  parent="base_link"/>
+
+  <!-- ============================ cameras ============================ -->
+  <xacro:macro name="camera" params="name px py pz yaw tilt parent">
+    <link name="${name}_link">
+      <visual>
+        <geometry><box size="0.018 0.090 0.026"/></geometry>
+        <material name="dark"/>
+      </visual>
+      <xacro:box_inertia m="0.10" x="0.018" y="0.090" z="0.026"/>
+    </link>
+    <joint name="${name}_joint" type="fixed">
+      <parent link="${parent}"/>
+      <child link="${name}_link"/>
+      <origin xyz="${px} ${py} ${pz}" rpy="0 ${tilt} ${yaw}"/>
+    </joint>
+    <!-- REP-103 optical frame: z forward, x right, y down -->
+    <link name="${name}_optical"/>
+    <joint name="${name}_optical_joint" type="fixed">
+      <parent link="${name}_link"/>
+      <child link="${name}_optical"/>
+      <origin xyz="0 0 0" rpy="${-pi/2} 0 ${-pi/2}"/>
+    </joint>
+  </xacro:macro>
+
+  <xacro:camera name="camera_front" px="${cam_front_x - 0}" py="0" pz="${cam_front_z - base_z}"
+                yaw="0" tilt="0.14" parent="base_link"/>
+  <xacro:camera name="camera_rear"  px="${cam_rear_x}" py="0" pz="${cam_rear_z - base_z}"
+                yaw="${pi}" tilt="${rear_tilt}" parent="base_link"/>
+
+  <!-- ==================== ultrasonic / sonar ring ==================== -->
+  <xacro:macro name="sonar" params="name px py yaw">
+    <link name="${name}_link">
+      <visual>
+        <geometry><cylinder radius="0.008" length="0.012"/></geometry>
+        <material name="alu"/>
+      </visual>
+      <xacro:box_inertia m="0.01" x="0.016" y="0.016" z="0.012"/>
+    </link>
+    <joint name="${name}_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="${name}_link"/>
+      <origin xyz="${px} ${py} ${us_z - base_z}" rpy="0 0 ${yaw}"/>
+    </joint>
+  </xacro:macro>
+
+  <xacro:sonar name="sonar_front_left"   px="${base_l/2 + 0.006}" py="${ 0.135}" yaw="0"/>
+  <xacro:sonar name="sonar_front_center" px="${base_l/2 + 0.006}" py="0"         yaw="0"/>
+  <xacro:sonar name="sonar_front_right"  px="${base_l/2 + 0.006}" py="${-0.135}" yaw="0"/>
+  <xacro:sonar name="sonar_rear"         px="${-base_l/2 - 0.006}" py="0"        yaw="${pi}"/>
+
+  <!-- ==================== cliff / drop-off sensors ==================== -->
+  <!-- 4 down-looking ToF/IR, mounted AHEAD of the wheel contact patch so the
+       robot stops before a wheel crosses a descending step. -->
+  <xacro:macro name="cliff" params="name px py">
+    <link name="${name}_link">
+      <visual>
+        <geometry><box size="0.014 0.010 0.004"/></geometry>
+        <material name="dark"/>
+      </visual>
+      <xacro:box_inertia m="0.005" x="0.014" y="0.010" z="0.004"/>
+    </link>
+    <joint name="${name}_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="${name}_link"/>
+      <origin xyz="${px} ${py} ${cliff_z - base_z}" rpy="0 ${pi/2} 0"/>
+    </joint>
+  </xacro:macro>
+
+  <xacro:cliff name="cliff_front_left"  px="${ cliff_x}" py="${ cliff_y}"/>
+  <xacro:cliff name="cliff_front_right" px="${ cliff_x}" py="${-cliff_y}"/>
+  <xacro:cliff name="cliff_rear_left"   px="${-cliff_x}" py="${ cliff_y}"/>
+  <xacro:cliff name="cliff_rear_right"  px="${-cliff_x}" py="${-cliff_y}"/>
+
+  <!-- ============================== IMU ============================== -->
+  <link name="imu_link">
+    <xacro:box_inertia m="0.02" x="0.02" y="0.02" z="0.01"/>
+  </link>
+  <joint name="imu_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="imu_link"/>
+    <origin xyz="0 0 0.02" rpy="0 0 0"/>
+  </joint>
+</robot>

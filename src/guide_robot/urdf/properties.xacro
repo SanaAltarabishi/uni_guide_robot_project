@@ -1,0 +1,102 @@
+<?xml version="1.0"?>
+<!-- ============================================================
+     guide_robot : SINGLE SOURCE OF TRUTH FOR ALL DIMENSIONS
+     Every other xacro file reads from here (or is overridden from
+     the command line / launch file), so changing a number here
+     re-shapes the whole robot, Gazebo model and TF tree.
+     ============================================================ -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- === launch/xacro arguments (override at runtime) === -->
+  <xacro:arg name="wheel_separation" default="0.430"/>
+  <xacro:arg name="wheel_radius"     default="0.075"/>
+  <xacro:arg name="base_length"      default="0.500"/>
+  <xacro:arg name="base_width"       default="0.420"/>
+  <xacro:arg name="base_height"      default="0.200"/>
+  <xacro:arg name="base_clearance"   default="0.070"/>
+  <xacro:arg name="torso_height"     default="0.620"/>
+  <xacro:arg name="head_height"      default="0.340"/>
+  <xacro:arg name="battery_x"        default="-0.030"/>
+  <xacro:arg name="battery_mass"     default="5.0"/>
+  <xacro:arg name="camera_rear_tilt" default="0.12"/>
+  <xacro:arg name="use_gazebo"       default="true"/>
+
+  <xacro:property name="wheel_sep"   value="${float('$(arg wheel_separation)')}"/>
+  <xacro:property name="r_wheel"     value="${float('$(arg wheel_radius)')}"/>
+  <xacro:property name="base_l"      value="${float('$(arg base_length)')}"/>
+  <xacro:property name="base_w"      value="${float('$(arg base_width)')}"/>
+  <xacro:property name="base_h"      value="${float('$(arg base_height)')}"/>
+  <xacro:property name="clearance"   value="${float('$(arg base_clearance)')}"/>
+  <xacro:property name="torso_h"     value="${float('$(arg torso_height)')}"/>
+  <xacro:property name="head_h"      value="${float('$(arg head_height)')}"/>
+  <xacro:property name="batt_x"      value="${float('$(arg battery_x)')}"/>
+  <xacro:property name="batt_m"      value="${float('$(arg battery_mass)')}"/>
+  <xacro:property name="rear_tilt"   value="${float('$(arg camera_rear_tilt)')}"/>
+
+  <!-- === derived geometry (do not hard-code these elsewhere) === -->
+  <xacro:property name="wheel_w"     value="0.035"/>
+  <xacro:property name="wheel_y"     value="${wheel_sep/2}"/>
+  <xacro:property name="wheel_x"     value="-0.020"/>
+  <xacro:property name="r_caster"    value="0.035"/>
+  <xacro:property name="caster_y"    value="${base_w/2 - 0.070}"/>
+  <xacro:property name="caster_xf"   value="${base_l/2 - 0.055}"/>
+  <xacro:property name="caster_xr"   value="${-base_l/2 + 0.055}"/>
+
+  <xacro:property name="base_z"      value="${clearance + base_h/2}"/>   <!-- base_link = base centre -->
+  <xacro:property name="torso_l"     value="${base_l - 0.180}"/>
+  <xacro:property name="torso_w"     value="${base_w - 0.120}"/>
+  <xacro:property name="torso_z0"    value="${clearance + base_h}"/>
+  <xacro:property name="torso_z"     value="${torso_z0 + torso_h/2}"/>
+  <xacro:property name="neck_h"      value="0.055"/>
+  <xacro:property name="head_l"      value="${torso_l + 0.020}"/>
+  <xacro:property name="head_w"      value="${torso_w}"/>
+  <xacro:property name="head_z0"     value="${torso_z0 + torso_h + neck_h}"/>
+  <xacro:property name="head_z"      value="${head_z0 + head_h/2}"/>
+  <xacro:property name="top_z"       value="${head_z0 + head_h}"/>
+
+  <!-- sensor mounting heights, all derived from the geometry above -->
+  <xacro:property name="lidar_low_x"  value="${base_l/2 - 0.055}"/>
+  <xacro:property name="lidar_low_z"  value="${torso_z0 + 0.030}"/>
+  <xacro:property name="lidar_high_z" value="${top_z + 0.030}"/>
+  <xacro:property name="cam_front_x"  value="${torso_l/2 + 0.012}"/>
+  <xacro:property name="cam_front_z"  value="${torso_z0 + torso_h*0.62}"/>
+  <xacro:property name="cam_rear_x"   value="${-torso_l/2 - 0.012}"/>
+  <xacro:property name="cam_rear_z"   value="${torso_z0 + torso_h*0.93}"/>
+  <xacro:property name="us_z"         value="${clearance + base_h*0.55}"/>
+  <xacro:property name="cliff_x"      value="${base_l/2 - 0.015}"/>
+  <xacro:property name="cliff_y"      value="${base_w/2 - 0.055}"/>
+  <xacro:property name="cliff_z"      value="${clearance - 0.010}"/>
+  <xacro:property name="batt_z"       value="${clearance + 0.055}"/>
+
+  <!-- === masses (used by the CoM / stability report) === -->
+  <xacro:property name="m_base"   value="8.0"/>
+  <xacro:property name="m_torso"  value="7.5"/>
+  <xacro:property name="m_head"   value="3.0"/>
+  <xacro:property name="m_wheel"  value="1.2"/>
+
+  <!-- === materials === -->
+  <material name="cream">   <color rgba="0.93 0.91 0.86 1.0"/></material>
+  <material name="brick">   <color rgba="0.62 0.31 0.28 1.0"/></material>
+  <material name="dark">    <color rgba="0.15 0.15 0.16 1.0"/></material>
+  <material name="glass">   <color rgba="0.10 0.12 0.16 1.0"/></material>
+  <material name="alu">     <color rgba="0.70 0.72 0.74 1.0"/></material>
+
+  <!-- === inertia helpers === -->
+  <xacro:macro name="box_inertia" params="m x y z">
+    <inertial>
+      <mass value="${m}"/>
+      <inertia ixx="${m*(y*y+z*z)/12}" ixy="0" ixz="0"
+               iyy="${m*(x*x+z*z)/12}" iyz="0"
+               izz="${m*(x*x+y*y)/12}"/>
+    </inertial>
+  </xacro:macro>
+
+  <xacro:macro name="cyl_inertia" params="m r l">
+    <inertial>
+      <mass value="${m}"/>
+      <inertia ixx="${m*(3*r*r+l*l)/12}" ixy="0" ixz="0"
+               iyy="${m*(3*r*r+l*l)/12}" iyz="0"
+               izz="${m*r*r/2}"/>
+    </inertial>
+  </xacro:macro>
+</robot>

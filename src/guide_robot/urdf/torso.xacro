@@ -1,0 +1,41 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <link name="torso_link">
+    <visual>
+      <geometry><box size="${torso_l} ${torso_w} ${torso_h}"/></geometry>
+      <material name="cream"/>
+    </visual>
+    <collision>
+      <geometry><box size="${torso_l} ${torso_w} ${torso_h}"/></geometry>
+    </collision>
+    <xacro:box_inertia m="${m_torso}" x="${torso_l}" y="${torso_w}" z="${torso_h}"/>
+  </link>
+
+  <joint name="torso_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="torso_link"/>
+    <origin xyz="0 0 ${base_h/2 + torso_h/2}" rpy="0 0 0"/>
+  </joint>
+
+  <!-- front tablet / HMI -->
+  <link name="screen_front_link">
+    <visual>
+      <geometry><box size="0.008 0.180 0.120"/></geometry>
+      <material name="glass"/>
+    </visual>
+  </link>
+  <joint name="screen_front_joint" type="fixed">
+    <parent link="torso_link"/>
+    <child link="screen_front_link"/>
+    <origin xyz="${torso_l/2 + 0.004} 0 ${-torso_h*0.12}" rpy="0 0 0"/>
+  </joint>
+
+  <!-- charging pads on the back of the base: 2 contacts + 1 handshake pin -->
+  <link name="charge_port_link"/>
+  <joint name="charge_port_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="charge_port_link"/>
+    <origin xyz="${-base_l/2 - 0.006} 0 ${base_h*0.30}" rpy="0 ${pi} 0"/>
+  </joint>
+</robot>

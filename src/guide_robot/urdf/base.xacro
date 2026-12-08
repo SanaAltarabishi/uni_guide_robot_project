@@ -1,0 +1,77 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <!-- chassis + differential drive wheels + casters -->
+
+  <link name="base_footprint"/>
+
+  <link name="base_link">
+    <visual>
+      <origin xyz="0 0 0"/>
+      <geometry><box size="${base_l} ${base_w} ${base_h}"/></geometry>
+      <material name="brick"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0"/>
+      <geometry><box size="${base_l} ${base_w} ${base_h}"/></geometry>
+    </collision>
+    <xacro:box_inertia m="${m_base}" x="${base_l}" y="${base_w}" z="${base_h}"/>
+  </link>
+
+  <joint name="base_footprint_joint" type="fixed">
+    <parent link="base_footprint"/>
+    <child link="base_link"/>
+    <origin xyz="0 0 ${base_z}" rpy="0 0 0"/>
+  </joint>
+
+  <!-- === drive wheels === -->
+  <xacro:macro name="drive_wheel" params="prefix side">
+    <link name="${prefix}_wheel_link">
+      <visual>
+        <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+        <geometry><cylinder radius="${r_wheel}" length="${wheel_w}"/></geometry>
+        <material name="dark"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+        <geometry><cylinder radius="${r_wheel}" length="${wheel_w}"/></geometry>
+      </collision>
+      <xacro:cyl_inertia m="${m_wheel}" r="${r_wheel}" l="${wheel_w}"/>
+    </link>
+    <joint name="${prefix}_wheel_joint" type="continuous">
+      <parent link="base_link"/>
+      <child link="${prefix}_wheel_link"/>
+      <origin xyz="${wheel_x} ${side*(wheel_y + wheel_w/2)} ${r_wheel - base_z}" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+      <limit effort="40.0" velocity="6.0"/>
+      <dynamics damping="0.05" friction="0.0"/>
+    </joint>
+  </xacro:macro>
+
+  <xacro:drive_wheel prefix="left"  side="1"/>
+  <xacro:drive_wheel prefix="right" side="-1"/>
+
+  <!-- === casters === -->
+  <xacro:macro name="caster" params="name px py">
+    <link name="${name}_link">
+      <visual>
+        <geometry><sphere radius="${r_caster}"/></geometry>
+        <material name="alu"/>
+      </visual>
+      <collision>
+        <geometry><sphere radius="${r_caster}"/></geometry>
+      </collision>
+      <xacro:box_inertia m="0.15" x="${2*r_caster}" y="${2*r_caster}" z="${2*r_caster}"/>
+    </link>
+    <joint name="${name}_joint" type="continuous">
+      <parent link="base_link"/>
+      <child link="${name}_link"/>
+      <origin xyz="${px} ${py} ${r_caster - base_z}" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+      <limit effort="5.0" velocity="6.0"/>
+    </joint>
+  </xacro:macro>
+
+  <xacro:caster name="caster_front_left"  px="${caster_xf}" py="${caster_y}"/>
+  <xacro:caster name="caster_front_right" px="${caster_xf}" py="${-caster_y}"/>
+  <xacro:caster name="caster_rear"        px="${caster_xr}" py="0"/>
+</robot>

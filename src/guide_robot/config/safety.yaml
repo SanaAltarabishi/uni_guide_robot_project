@@ -1,0 +1,30 @@
+cliff_safety_node:
+  ros__parameters:
+    # --- sensors (order matters: FL, FR, RL, RR of the robot) ---
+    cliff_topics: ["/cliff/front_left", "/cliff/front_right",
+                   "/cliff/rear_left",  "/cliff/rear_right"]
+    # "scan" in Gazebo (single-ray lidar), "range" on the real robot (ToF/IR)
+    msg_type: "scan"
+
+    # a floor at 6-10 cm reads ~0.08 m -> healthy.
+    # nothing under the sensor (stairwell) reads > 0.15 m or inf -> DROP.
+    ground_max: 0.13
+    drop_threshold: 0.15
+
+    # front sensors stop forward motion, rear ones stop reversing
+    front_indices: [0, 1]
+    rear_indices:  [2, 3]
+
+    debounce_count: 2
+    clear_time: 2.0          # s of clean readings before the latch releases
+    publish_rate: 20.0
+
+    lock_topic: "/safety/lock"         # -> twist_mux highest priority
+    status_topic: "/safety/cliff_detected"
+    cloud_topic: "/safety/cliff_cloud"  # marks the local costmap ahead of the robot
+    mark_ahead: 0.35                    # m ahead of the sensor to paint in the costmap
+
+    # optional: automatically back off 10 cm after a drop is detected
+    auto_retreat: false
+    retreat_speed: 0.05
+    retreat_time: 1.0

@@ -1,0 +1,19 @@
+# One place decides who may drive.  Higher priority wins.
+# NOTE twist_mux semantics: a lock message with data == true means LOCKED,
+# and a lock whose publisher dies (timeout expired) also locks -> fail-safe.
+twist_mux:
+  ros__parameters:
+    use_stamped: false
+    topics:
+      dock:       {topic: /cmd_vel_dock,    timeout: 0.5, priority: 60}
+      navigation: {topic: /cmd_vel_nav,     timeout: 0.5, priority: 50}
+      teleop:     {topic: /cmd_vel_teleop,  timeout: 0.5, priority: 40}
+
+    locks:
+      # cliff / drop-off + stair detector -> blocks everything below priority 100
+      cliff:  {topic: /safety/lock, timeout: 0.5, priority: 100}
+      # hardware e-stop button (publishes true while pressed)
+      e_stop: {topic: /e_stop,      timeout: 0.0, priority: 255}
+
+    # final output consumed by the wheels (diff drive controller / gz plugin)
+    # cmd_vel_out is configured on the node: -p cmd_vel_out:=/cmd_vel
